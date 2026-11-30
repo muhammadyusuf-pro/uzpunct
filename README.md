@@ -1,79 +1,77 @@
 # UzPunct 🇺🇿
 
-**O'zbek tilida tinish belgilari va katta harflarni avtomatik tiklash modeli**
+**Automatic punctuation and capitalization restoration for the Uzbek language (Latin script).**
 
-*Automatic punctuation and capitalization restoration for Uzbek (Latin script).*
-
-> 🚧 Loyiha ishlab chiqilmoqda (work in progress)
+> 🚧 Work in progress
 
 ---
 
-## Muammo
+## Problem
 
-Nutqni matnga aylantirish (ASR) tizimlari, Telegram botlar va avtomatik subtitrlar ko'pincha tinish belgisiz va faqat kichik harflarda matn chiqaradi. Bunday matnni o'qish qiyin, uni boshqa NLP modellariga (tarjima, qisqartirish, tahlil) berish ham sifatni pasaytiradi.
+Speech-to-text (ASR) systems, Telegram bots and auto-generated subtitles often produce Uzbek text with no punctuation and everything in lowercase. Such text is hard to read, and it lowers the quality of downstream NLP tasks such as translation, summarization and text analysis.
 
-## Yechim
+## Solution
 
-Tinish belgisiz matnni qabul qilib, kerakli joylarga tinish belgilarini qo'yadigan va katta harflarni tiklaydigan model.
+A model that takes unpunctuated text, inserts the missing punctuation marks and restores capitalization.
 
-| Kirish | Chiqish |
+| Input | Output |
 |---|---|
 | `salom qalaysan men toshkentdan keldim` | `Salom, qalaysan? Men Toshkentdan keldim.` |
 
-## Usul
+## Approach
 
-- **Vazifa turi:** token classification (har bir so'z uchun bashorat)
-- **Har bir so'z uchun 2 ta bashorat:**
-  1. So'zdan keyin keladigan belgi: `O` (hech narsa) / `COMMA` / `PERIOD` / `QUESTION`
-  2. So'zning yozilishi: `lower` / `Capital` / `UPPER`
-- **Asos model:** [`FacebookAI/xlm-roberta-base`](https://huggingface.co/FacebookAI/xlm-roberta-base)
+- **Task type:** token classification (one prediction per word)
+- **Two predictions for every word:**
+  1. Punctuation that follows the word: `O` (none) / `COMMA` / `PERIOD` / `QUESTION`
+  2. Casing of the word: `lower` / `Capital` / `UPPER`
+- **Base model:** [`FacebookAI/xlm-roberta-base`](https://huggingface.co/FacebookAI/xlm-roberta-base)
 
-## Ma'lumotlar
+## Data
 
 - **Dataset:** [`MLDataScientist/Uzbek_news_dataset`](https://huggingface.co/datasets/MLDataScientist/Uzbek_news_dataset) (CC-BY-4.0)
-- 512 750 ta yangilik maqolasi, taxminan 120 million so'z, lotin yozuvida
-- **Self-supervised yondashuv:** matnlardan tinish belgilari va katta harflar olib tashlanadi, model ularni qayta tiklashni o'rganadi. Qo'lda belgilash shart emas.
+- 512,750 news articles, about 120 million words, Latin script
+- **Self-supervised setup:** punctuation and capitalization are stripped from the text, and the model learns to restore them. No manual annotation is needed.
 
-## Texnologiyalar
+## Tech stack
 
 Python · Hugging Face Transformers & Datasets · PyTorch · scikit-learn · pandas · Google Colab (T4 GPU) · Gradio
 
-## Loyiha tuzilishi
+## Project structure
 
 ```
 uzpunct/
-├── notebooks/   # EDA va o'qitish notebook'lari
-├── src/         # ma'lumotni tayyorlash, o'qitish, inference kodlari
+├── notebooks/   # EDA and training notebooks
+├── src/         # data preparation, training and inference code
 ├── app/         # Gradio demo
-└── data/        # lokal ma'lumotlar (git'ga yuklanmaydi)
+└── data/        # local data (not tracked by git)
 ```
 
-## Yo'l xaritasi (Roadmap)
+## Roadmap
 
-- [ ] 1. Datani yuklash va o'rganish (EDA)
-- [ ] 2. Tozalash: apostroflarni bir xil ko'rinishga keltirish, havola va reklama qatorlarini olib tashlash, gaplarga bo'lish
-- [ ] 3. Har bir so'z uchun label yasash
-- [ ] 4. Tokenizatsiya va label'larni sub-token'larga moslashtirish
-- [ ] 5. Modelni o'qitish
-- [ ] 6. Baholash: Precision / Recall / F1 (har bir sinf uchun), confusion matrix
-- [ ] 7. Bashoratlardan matnni qayta yig'uvchi funksiya
-- [ ] 8. Hugging Face Hub'ga joylash, model card yozish
+- [ ] 1. Load and explore the data (EDA)
+- [ ] 2. Clean the text: normalize apostrophes, remove links and ad lines, split into sentences
+- [ ] 3. Build word-level labels
+- [ ] 4. Tokenize and align labels with sub-word tokens
+- [ ] 5. Train the model
+- [ ] 6. Evaluate: per-class Precision / Recall / F1, confusion matrix
+- [ ] 7. Write a function that rebuilds the full text from predictions
+- [ ] 8. Publish to the Hugging Face Hub with a model card
 - [ ] 9. Gradio demo (Hugging Face Space)
 
-## Natijalar
+## Results
 
-*Model o'qitilgandan keyin shu yerga qo'shiladi.*
+*To be added after training.*
 
-## Qo'llanilish sohalari
+## Use cases
 
-- O'zbek tilidagi ASR modellari chiqishini tozalash
-- Subtitr, intervyu va podkast transkriptlarini tartibga keltirish
-- Chatbot va Telegram bot matnlarini qayta ishlash
-- Boshqa NLP vazifalari uchun matnni oldindan tayyorlash
+- Cleaning the output of Uzbek ASR models
+- Formatting subtitles, interview and podcast transcripts
+- Post-processing chatbot and Telegram bot messages
+- Preprocessing text for other NLP tasks
 
-## Manbalar
+## References
 
-Dataset asosi quyidagi ishga tayanadi:
+The dataset builds on the following work:
 
 ```bibtex
 @proceedings{kuriyozov_elmurod_2023_7677431,
@@ -85,6 +83,6 @@ Dataset asosi quyidagi ishga tayanadi:
 }
 ```
 
-## Litsenziya
+## License
 
-Kod: [MIT](LICENSE). Dataset: CC-BY-4.0 (muallif: MLDataScientist).
+Code: [MIT](LICENSE). Dataset: CC-BY-4.0 (author: MLDataScientist).
