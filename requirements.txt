@@ -1,0 +1,9 @@
+datasets
+transformers
+torch
+accelerate
+evaluate
+scikit-learn
+pandas
+huggingface_hub
+gradio
