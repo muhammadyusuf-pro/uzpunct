@@ -222,7 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Data va model fayllari
+# Data and model files
 data/
 *.parquet
 *.safetensors
